@@ -22,6 +22,7 @@ fun WalletExpressiveTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
+        typography = WalletTypography,
         content = content
     )
 }
