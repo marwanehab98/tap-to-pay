@@ -2,4 +2,6 @@
 <resources>
     <!-- Exact SystemUI lock screen shortcut glyph tint in light theme (materialColorOnSurface) -->
     <color name="shortcut_icon_tint">@android:color/system_on_surface_light</color>
+    <!-- Same tone as the app's page background (colorScheme.surfaceContainer), so the splash fades into it -->
+    <color name="splash_background">@android:color/system_surface_container_light</color>
 </resources>

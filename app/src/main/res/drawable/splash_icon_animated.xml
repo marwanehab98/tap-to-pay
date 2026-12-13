@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon artwork, animated for the system splash screen: the two cards slide together, then the
+     contactless waves pulse out. Its 108-unit canvas matches the splash icon's, whose visible circle is the same 72
+     units as the launcher mask, so the final frame lines up with ic_launcher_foreground. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+
+            <group
+                android:name="teal_card"
+                android:translateX="-7"
+                android:translateY="-3.5">
+                <path
+                    android:name="teal_fill"
+                    android:fillAlpha="0"
+                    android:pathData="M36,34.5 L62,34.5 A6,6 0 0 1 68,40.5 L68,53 A6,6 0 0 1 62,59 L36,59 A6,6 0 0 1 30,53 L30,40.5 A6,6 0 0 1 36,34.5 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:endX="68"
+                            android:endY="59"
+                            android:startX="30"
+                            android:startY="34.5"
+                            android:type="linear">
+                            <item android:color="#FF2DD4BF" android:offset="0.0" />
+                            <item android:color="#FF0D9488" android:offset="1.0" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                <path
+                    android:name="teal_chip"
+                    android:fillAlpha="0"
+                    android:fillColor="#EBFFFFFF"
+                    android:pathData="M37.6,40 L42.9,40 A2.1,2.1 0 0 1 45,42.1 L45,42.1 A2.1,2.1 0 0 1 42.9,44.2 L37.6,44.2 A2.1,2.1 0 0 1 35.5,42.1 L35.5,42.1 A2.1,2.1 0 0 1 37.6,40 Z" />
+            </group>
+
+            <group
+                android:name="blue_card"
+                android:translateX="7"
+                android:translateY="3.5">
+                <path
+                    android:name="blue_fill"
+                    android:fillAlpha="0"
+                    android:pathData="M46,49 L72,49 A6,6 0 0 1 78,55 L78,67.5 A6,6 0 0 1 72,73.5 L46,73.5 A6,6 0 0 1 40,67.5 L40,55 A6,6 0 0 1 46,49 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:endX="78"
+                            android:endY="73.5"
+                            android:startX="40"
+                            android:startY="49"
+                            android:type="linear">
+                            <item android:color="#FF4C9AFF" android:offset="0.0" />
+                            <item android:color="#FF1A73E8" android:offset="1.0" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+
+                <!-- Teal card's shape clipped to the blue card, so the overlap stays exact while both move -->
+                <group>
+                    <clip-path android:pathData="M46,49 L72,49 A6,6 0 0 1 78,55 L78,67.5 A6,6 0 0 1 72,73.5 L46,73.5 A6,6 0 0 1 40,67.5 L40,55 A6,6 0 0 1 46,49 Z" />
+                    <group
+                        android:name="overlap"
+                        android:translateX="-14"
+                        android:translateY="-7">
+                        <path
+                            android:name="overlap_fill"
+                            android:fillAlpha="0"
+                            android:pathData="M36,34.5 L62,34.5 A6,6 0 0 1 68,40.5 L68,53 A6,6 0 0 1 62,59 L36,59 A6,6 0 0 1 30,53 L30,40.5 A6,6 0 0 1 36,34.5 Z">
+                            <aapt:attr name="android:fillColor">
+                                <gradient
+                                    android:endX="68"
+                                    android:endY="59"
+                                    android:startX="40"
+                                    android:startY="49"
+                                    android:type="linear">
+                                    <item android:color="#FF0E5A8A" android:offset="0.0" />
+                                    <item android:color="#FF0B436E" android:offset="1.0" />
+                                </gradient>
+                            </aapt:attr>
+                        </path>
+                    </group>
+                </group>
+
+                <path
+                    android:name="wave_1"
+                    android:pathData="M64.86,61.55 A3,3 0 0 1 64.86,65.25"
+                    android:strokeAlpha="0"
+                    android:strokeColor="#EBFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.3"
+                    android:trimPathEnd="0.5"
+                    android:trimPathStart="0.5" />
+                <path
+                    android:name="wave_2"
+                    android:pathData="M68.02,59.09 A7,7 0 0 1 68.02,67.71"
+                    android:strokeAlpha="0"
+                    android:strokeColor="#EBFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.3"
+                    android:trimPathEnd="0.5"
+                    android:trimPathStart="0.5" />
+                <path
+                    android:name="wave_3"
+                    android:pathData="M71.17,56.63 A11,11 0 0 1 71.17,70.17"
+                    android:strokeAlpha="0"
+                    android:strokeColor="#EBFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.3"
+                    android:trimPathEnd="0.5"
+                    android:trimPathStart="0.5" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="teal_card">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="translateX"
+                    android:valueFrom="-7"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="translateY"
+                    android:valueFrom="-3.5"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="blue_card">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="translateX"
+                    android:valueFrom="7"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="translateY"
+                    android:valueFrom="3.5"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="overlap">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="translateX"
+                    android:valueFrom="-14"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="translateY"
+                    android:valueFrom="-7"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="teal_fill">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="120"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="teal_chip">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="120"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="blue_fill">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="120"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="overlap_fill">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="120"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="60"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:startOffset="300"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="160"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathStart"
+                    android:startOffset="300"
+                    android:valueFrom="0.5"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="160"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:startOffset="300"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="60"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:startOffset="380"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="160"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathStart"
+                    android:startOffset="380"
+                    android:valueFrom="0.5"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="160"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:startOffset="380"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="60"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:startOffset="460"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="160"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathStart"
+                    android:startOffset="460"
+                    android:valueFrom="0.5"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="160"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:startOffset="460"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>
