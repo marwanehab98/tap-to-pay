@@ -28,9 +28,13 @@
     <string name="target_nfc_opens">يفتح NFC ← الدفع بلا تلامس</string>
     <string name="target_defaults_opens">يفتح التطبيقات الافتراضية ← تطبيق المحفظة الافتراضي</string>
     <string name="switch_default_wallet">تغيير المحفظة الافتراضية</string>
-    <string name="hero_default_wallet">الافتراضية · %1$s</string>
     <string name="hero_title">مركز Tap to Pay</string>
     <string name="hero_shortcut_nfc">الاختصار يفتح NFC والدفع بلا تلامس</string>
+    <string name="hero_reading_title">جارٍ قراءة تنبيه الدفع…</string>
+    <string name="hero_reading_label">إشعار جديد</string>
+    <string name="hero_reading_on_device">يتم التحليل على جهازك</string>
+    <string name="hero_reading_progress">%1$d من %2$d على جهازك</string>
+    <string name="hero_payment_detail">%1$s · %2$s</string>
     <string name="hero_shortcut_defaults">الاختصار يفتح التطبيقات الافتراضية</string>
     <string name="badge_default">افتراضي</string>
     <string name="manage_wallet_apps">إدارة تطبيقات المحفظة</string>
@@ -152,6 +156,14 @@
     <string name="msg_cannot_open_notification_access">تعذّر فتح إعدادات الوصول إلى الإشعارات</string>
     <string name="msg_nothing_to_export">لا توجد معاملات لتصديرها بعد</string>
 
+    <plurals name="hero_payments_logged">
+        <item quantity="zero">تم تسجيل %d دفعة</item>
+        <item quantity="one">تم تسجيل الدفعة</item>
+        <item quantity="two">تم تسجيل دفعتين</item>
+        <item quantity="few">تم تسجيل %d دفعات</item>
+        <item quantity="many">تم تسجيل %d دفعة</item>
+        <item quantity="other">تم تسجيل %d دفعة</item>
+    </plurals>
     <plurals name="transaction_count">
         <item quantity="zero">%d معاملة</item>
         <item quantity="one">معاملة واحدة</item>

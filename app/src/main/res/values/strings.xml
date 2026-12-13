@@ -27,10 +27,14 @@
     <string name="target_nfc_opens">Opens NFC → Contactless payments</string>
     <string name="target_defaults_opens">Opens Default apps → Default wallet app</string>
     <string name="switch_default_wallet">Switch default wallet</string>
-    <string name="hero_default_wallet">Default · %1$s</string>
     <string name="hero_title">Tap to Pay Hub</string>
     <string name="hero_shortcut_nfc">Shortcut opens NFC &amp; contactless payments</string>
     <string name="hero_shortcut_defaults">Shortcut opens Default apps</string>
+    <string name="hero_reading_title">Reading payment alert…</string>
+    <string name="hero_reading_label">New notification</string>
+    <string name="hero_reading_on_device">Parsing on your device</string>
+    <string name="hero_reading_progress">%1$d of %2$d on your device</string>
+    <string name="hero_payment_detail">%1$s · %2$s</string>
     <string name="badge_default">Default</string>
     <string name="manage_wallet_apps">Manage wallet apps</string>
     <string name="manage_wallet_apps_subtitle">Choose which detected apps appear on the Home tab</string>
@@ -151,6 +155,10 @@
     <string name="msg_cannot_open_notification_access">Couldn\'t open notification access settings</string>
     <string name="msg_nothing_to_export">No transactions to export yet</string>
 
+    <plurals name="hero_payments_logged">
+        <item quantity="one">Payment logged</item>
+        <item quantity="other">%d payments logged</item>
+    </plurals>
     <plurals name="transaction_count">
         <item quantity="one">%d transaction</item>
         <item quantity="other">%d transactions</item>

@@ -18,7 +18,9 @@ data class SyncResult(
     val savedLocalCount: Int,
     val ignoredCount: Int,
     val aiStatus: AiParserStatus,
-    val aiStatusDetail: String? = null
+    val aiStatusDetail: String? = null,
+    /** The payments this sync stored, in the order they were parsed. */
+    val savedTransactions: List<TransactionRecord> = emptyList()
 )
 
 data class TestParseResult(val candidate: ParsedTransactionCandidate, val source: ParseSource, val diagnostic: String)
@@ -59,6 +61,7 @@ class TransactionSyncEngine(
         var savedAi = 0
         var savedLocal = 0
         var ignored = 0
+        val saved = mutableListOf<TransactionRecord>()
         val seenIds = HashSet<Long>()
 
         // Drain the queue in batches so nothing beyond the first batch waits for the next resume.
@@ -72,7 +75,9 @@ class TransactionSyncEngine(
                 currentCoroutineContext().ensureActive()
                 processed++
                 onProgress(processed, maxOf(total, processed))
-                when (parseSingleNotification(raw, useAi).first) {
+                val (status, transaction) = parseSingleNotification(raw, useAi)
+                transaction?.let { saved += it }
+                when (status) {
                     RawNotificationStatus.PARSED_AI -> savedAi++
                     RawNotificationStatus.PARSED_LOCAL -> savedLocal++
                     RawNotificationStatus.IGNORED -> ignored++
@@ -88,7 +93,8 @@ class TransactionSyncEngine(
             savedLocalCount = savedLocal,
             ignoredCount = ignored,
             aiStatus = aiStatus,
-            aiStatusDetail = aiParser.lastStatusDetail
+            aiStatusDetail = aiParser.lastStatusDetail,
+            savedTransactions = saved
         )
     }
 
@@ -201,7 +207,11 @@ class TransactionSyncEngine(
         const val RAW_TEXT_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
     }
 
-    private suspend fun parseSingleNotification(raw: RawNotificationRecord, useAi: Boolean): Pair<RawNotificationStatus, String?> {
+    /** Returns the final status of [raw] and the transaction stored for it, if it was a payment. */
+    private suspend fun parseSingleNotification(
+        raw: RawNotificationRecord,
+        useAi: Boolean
+    ): Pair<RawNotificationStatus, TransactionRecord?> {
         val aiOutcome = if (useAi) {
             aiParser.parse(raw.appLabel, raw.title, raw.body).also {
                 // Never record a heuristic fallback for a job that was cancelled mid-parse.
@@ -224,28 +234,31 @@ class TransactionSyncEngine(
             source == ParseSource.AI -> RawNotificationStatus.PARSED_AI
             else -> RawNotificationStatus.PARSED_LOCAL
         }
-        if (status != RawNotificationStatus.IGNORED) saveTransaction(raw, candidate, source)
+        val transaction = if (status != RawNotificationStatus.IGNORED) saveTransaction(raw, candidate, source) else null
         db.updateRawNotificationStatus(raw.id, status, fallbackReason)
-        return status to fallbackReason
+        return status to transaction
     }
 
-    private fun saveTransaction(raw: RawNotificationRecord, candidate: ParsedTransactionCandidate, source: ParseSource) {
-        val amountMinor = candidate.amountMinor ?: return
-        db.upsertTransaction(
-            TransactionRecord(
-                dedupKey = raw.dedupKey,
-                sourcePackage = raw.packageName,
-                walletLabel = raw.appLabel,
-                amountMinor = amountMinor,
-                currency = candidate.currency,
-                merchant = candidate.merchant,
-                category = candidate.category,
-                cardLast4 = candidate.cardLast4,
-                transactionTimeMs = raw.postedAtMs,
-                parseSource = source,
-                rawTitle = raw.title,
-                rawBody = raw.body
-            )
+    private fun saveTransaction(
+        raw: RawNotificationRecord,
+        candidate: ParsedTransactionCandidate,
+        source: ParseSource
+    ): TransactionRecord? {
+        val amountMinor = candidate.amountMinor ?: return null
+        val record = TransactionRecord(
+            dedupKey = raw.dedupKey,
+            sourcePackage = raw.packageName,
+            walletLabel = raw.appLabel,
+            amountMinor = amountMinor,
+            currency = candidate.currency,
+            merchant = candidate.merchant,
+            category = candidate.category,
+            cardLast4 = candidate.cardLast4,
+            transactionTimeMs = raw.postedAtMs,
+            parseSource = source,
+            rawTitle = raw.title,
+            rawBody = raw.body
         )
+        return record.copy(id = db.upsertTransaction(record))
     }
 }

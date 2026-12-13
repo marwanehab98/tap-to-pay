@@ -13,6 +13,7 @@ import com.wallet.shortcut.data.TransactionRecord
 import com.wallet.shortcut.parser.AiParseOutcome
 import com.wallet.shortcut.parser.AiTransactionParser
 import com.wallet.shortcut.parser.TransactionSyncEngine
+import com.wallet.shortcut.ui.ParsingProgress
 import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.time.YearMonth
@@ -191,6 +192,67 @@ class WalletViewModelTest {
         assertEquals("KWD", vm.uiState.value.defaultCurrency)
     }
 
+    @Test
+    fun parsedPaymentsStayUnseenUntilTheHeroHasShownThem() = runTest(dispatcher) {
+        enqueuePurchase("Carrefour Maadi", "245.50", FIXED_NOW)
+        val vm = viewModel(FakeAiParser())
+        vm.onForeground()
+        advanceUntilIdle()
+
+        val first = vm.uiState.value.unseenParsedPayments
+        assertEquals(listOf("Carrefour Maadi"), first.map { it.merchant })
+        assertEquals(db.getAllTransactions().single().id, first.single().id)
+        assertNull(vm.uiState.value.parsingProgress)
+
+        // A payment parsed while the first is on screen must survive the first being marked as shown.
+        enqueuePurchase("TBS Bakery", "80.00", FIXED_NOW + 600_000L)
+        vm.triggerSync()
+        advanceUntilIdle()
+        vm.onParsedPaymentsShown(first)
+        assertEquals(listOf("TBS Bakery"), vm.uiState.value.unseenParsedPayments.map { it.merchant })
+
+        // Returning to the app does not announce old payments again.
+        vm.onParsedPaymentsShown(vm.uiState.value.unseenParsedPayments)
+        vm.onForeground()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.unseenParsedPayments.isEmpty())
+    }
+
+    @Test
+    fun parsingProgressIsExposedOnlyWhileTheQueueIsParsed() = runTest(dispatcher) {
+        enqueuePurchase("Carrefour Maadi", "245.50", FIXED_NOW)
+        val gate = CompletableDeferred<Unit>()
+        val vm = viewModel(FakeAiParser(status = AiParserStatus.READY, onParse = { gate.await() }))
+
+        vm.triggerSync()
+        advanceUntilIdle()
+        assertEquals(ParsingProgress(1, 1), vm.uiState.value.parsingProgress)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.parsingProgress)
+    }
+
+    @Test
+    fun deletingAnUnseenPaymentStopsItFromBeingAnnounced() = runTest(dispatcher) {
+        enqueuePurchase("Carrefour Maadi", "245.50", FIXED_NOW)
+        val vm = viewModel(FakeAiParser())
+        vm.triggerSync()
+        advanceUntilIdle()
+
+        vm.deleteTransaction(vm.uiState.value.unseenParsedPayments.single().id)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.unseenParsedPayments.isEmpty())
+    }
+
+    private fun enqueuePurchase(merchant: String, amount: String, postedAtMs: Long) = db.enqueueRawNotification(
+        packageName = "com.nbe.pay",
+        appLabel = "NBE",
+        title = "Purchase",
+        body = "You spent EGP $amount at $merchant using card ending in 9988",
+        postedAtMs = postedAtMs
+    )
+
     private fun record(key: String, timeMs: Long, merchant: String, currency: String = "EGP") = TransactionRecord(
         dedupKey = key,
         sourcePackage = "com.bank",
@@ -223,12 +285,16 @@ class WalletViewModelTest {
 
     private class FakeAiParser(
         var status: AiParserStatus = AiParserStatus.DOWNLOADABLE,
-        private val onDownload: (suspend ((String) -> Unit) -> AiParserStatus)? = null
+        private val onDownload: (suspend ((String) -> Unit) -> AiParserStatus)? = null,
+        private val onParse: suspend () -> Unit = {}
     ) : AiTransactionParser {
         override suspend fun checkStatus(): AiParserStatus = status
         override suspend fun ensureDownloaded(onProgress: (String) -> Unit): AiParserStatus = onDownload?.invoke(onProgress) ?: status
 
-        override suspend fun parse(appLabel: String, title: String, body: String): AiParseOutcome = AiParseOutcome.Unavailable("fake")
+        override suspend fun parse(appLabel: String, title: String, body: String): AiParseOutcome {
+            onParse()
+            return AiParseOutcome.Unavailable("fake")
+        }
     }
 
     private companion object {

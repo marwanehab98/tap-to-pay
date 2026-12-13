@@ -14,6 +14,10 @@ import com.wallet.shortcut.data.TransactionRecord
 import com.wallet.shortcut.parser.TestParseResult
 import java.time.YearMonth
 
+/** Position in the queue of notifications being parsed; [current] is 1-based. */
+@Immutable
+data class ParsingProgress(val current: Int, val total: Int)
+
 /** Everything [PreferencesScreen] renders. Produced by `WalletViewModel`; never mutated in place. */
 @Immutable
 data class WalletUiState(
@@ -33,6 +37,10 @@ data class WalletUiState(
     val aiStatusDetail: String? = null,
     val aiParserEnabled: Boolean = true,
     val syncProgressMessage: String? = null,
+    /** Set only while queued payment notifications are being parsed. */
+    val parsingProgress: ParsingProgress? = null,
+    /** Payments parsed since the Home hero last announced one; cleared by [WalletScreenActions.onParsedPaymentsShown]. */
+    val unseenParsedPayments: List<TransactionRecord> = emptyList(),
     val heuristicCount: Int = 0
 ) {
     companion object {
@@ -61,6 +69,9 @@ interface WalletScreenActions {
     fun updateTransaction(record: TransactionRecord) {}
     fun deleteTransaction(id: Long) {}
     fun reparseTransaction(record: TransactionRecord) {}
+
+    /** The Home hero has announced [payments] to the user, so they must not be announced again. */
+    fun onParsedPaymentsShown(payments: List<TransactionRecord>) {}
     suspend fun testParse(appLabel: String, title: String, body: String): TestParseResult = TestParseResult(
         candidate = ParsedTransactionCandidate(isTransaction = false),
         source = ParseSource.HEURISTIC,

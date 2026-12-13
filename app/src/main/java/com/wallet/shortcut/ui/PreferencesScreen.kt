@@ -368,10 +368,13 @@ private fun MainTabbedScreen(
                     WalletHomeTab(
                         selectedTarget = state.selectedTarget,
                         defaultWalletApp = defaultWalletApp,
+                        parsingProgress = state.parsingProgress,
+                        unseenParsedPayments = state.unseenParsedPayments,
                         visibleWalletApps = visibleWalletApps,
                         cardBackground = cardBackground,
                         onOpenNow = { actions.openSelectedTarget() },
-                        onOpenWalletApp = { actions.openWalletApp(it) }
+                        onOpenWalletApp = { actions.openWalletApp(it) },
+                        onParsedPaymentsShown = { actions.onParsedPaymentsShown(it) }
                     )
                 }
 

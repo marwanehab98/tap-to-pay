@@ -98,6 +98,7 @@ class WalletPreferencesActivity : ComponentActivity() {
         override fun updateTransaction(record: TransactionRecord) = viewModel.updateTransaction(record)
         override fun deleteTransaction(id: Long) = viewModel.deleteTransaction(id)
         override fun reparseTransaction(record: TransactionRecord) = viewModel.reparseTransaction(record)
+        override fun onParsedPaymentsShown(payments: List<TransactionRecord>) = viewModel.onParsedPaymentsShown(payments)
         override suspend fun testParse(appLabel: String, title: String, body: String): TestParseResult =
             viewModel.testParse(appLabel, title, body)
     }

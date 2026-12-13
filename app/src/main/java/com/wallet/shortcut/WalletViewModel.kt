@@ -19,6 +19,7 @@ import com.wallet.shortcut.data.TrackedAppsPreferences
 import com.wallet.shortcut.data.TransactionRecord
 import com.wallet.shortcut.parser.TestParseResult
 import com.wallet.shortcut.parser.TransactionSyncEngine
+import com.wallet.shortcut.ui.ParsingProgress
 import com.wallet.shortcut.ui.WalletUiState
 import java.time.Instant
 import java.time.YearMonth
@@ -176,15 +177,26 @@ class WalletViewModel(
                 val result = withContext(ioDispatcher) {
                     syncEngine.syncPendingNotifications(app) { processed, total ->
                         setProgress(app.getString(R.string.msg_parsing_progress, processed, total))
+                        _uiState.update { it.copy(parsingProgress = ParsingProgress(processed, total)) }
                     }
                 }
                 _uiState.update {
-                    it.copy(aiStatus = result.aiStatus, aiStatusDetail = result.aiStatusDetail)
+                    it.copy(
+                        aiStatus = result.aiStatus,
+                        aiStatusDetail = result.aiStatusDetail,
+                        unseenParsedPayments = it.unseenParsedPayments + result.savedTransactions
+                    )
                 }
                 // Always reload: the raw-notification list changes even when nothing was parsed.
                 reloadDatabaseState()
             }
         }
+    }
+
+    /** Keeps payments that were parsed while [payments] were on screen, so they are announced next. */
+    fun onParsedPaymentsShown(payments: List<TransactionRecord>) {
+        val shown = payments.mapTo(HashSet()) { it.id }
+        _uiState.update { state -> state.copy(unseenParsedPayments = state.unseenParsedPayments.filterNot { it.id in shown }) }
     }
 
     fun downloadAiModel() {
@@ -269,6 +281,7 @@ class WalletViewModel(
     fun deleteTransaction(id: Long) {
         launchSafely {
             withContext(ioDispatcher) { database.deleteTransaction(id) }
+            _uiState.update { state -> state.copy(unseenParsedPayments = state.unseenParsedPayments.filterNot { it.id == id }) }
             reloadDatabaseState()
         }
     }
@@ -395,7 +408,7 @@ class WalletViewModel(
                 null
             }
         } finally {
-            setProgress(null)
+            _uiState.update { it.copy(syncProgressMessage = null, parsingProgress = null) }
             aiWorkMutex.unlock()
         }
     }
@@ -411,7 +424,7 @@ class WalletViewModel(
     }
 
     /** Thread-safe: may be called from IO-thread progress callbacks. */
-    private fun setProgress(message: String?) {
+    private fun setProgress(message: String) {
         _uiState.update { it.copy(syncProgressMessage = message) }
     }
 
