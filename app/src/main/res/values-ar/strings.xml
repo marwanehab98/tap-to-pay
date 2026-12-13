@@ -46,11 +46,12 @@
     <string name="manage_kind_payment">محفظة دفع</string>
     <string name="manage_kind_nfc">خدمة NFC</string>
     <string name="manage_subtitle_default">%1$s · افتراضي</string>
-    <string name="section_default_destination">الوجهة الافتراضية</string>
+    <string name="section_switch_opens">زر تغيير المحفظة يفتح</string>
     <string name="dest_nfc_title">NFC والدفع بلا تلامس</string>
     <string name="dest_defaults_title">التطبيقات الافتراضية</string>
     <string name="no_nfc_wallets_detected">لم يتم اكتشاف تطبيقات محفظة NFC بعد</string>
     <string name="section_spending_tracker">متتبع الإنفاق</string>
+    <string name="section_smart_parsing">التحليل الذكي</string>
     <string name="notification_access">الوصول إلى الإشعارات</string>
     <string name="notification_access_on">مفعّل · يتم التقاط التنبيهات دون اتصال</string>
     <string name="notification_access_off">غير مفعّل · انقر للسماح بالوصول إلى الإشعارات</string>
@@ -65,6 +66,9 @@
     <string name="export_csv">تصدير المعاملات (CSV)</string>
     <string name="export_none">لا توجد معاملات محفوظة بعد</string>
     <string name="section_shortcuts">الاختصارات</string>
+    <string name="set_up_shortcuts">إعداد الاختصارات</string>
+    <string name="set_up_shortcuts_summary">مربع الإعدادات السريعة وشاشة القفل وQuick Tap</string>
+    <string name="set_up_shortcuts_subtitle">طرق أسرع لفتح محفظتك</string>
     <string name="qs_tile">مربع الإعدادات السريعة</string>
     <string name="qs_tile_subtitle">انقر لفتح محفظتك الافتراضية · اضغط مطولًا لفتح Tap to Pay</string>
     <string name="lock_screen_shortcuts">اختصارات شاشة القفل والتطبيق</string>

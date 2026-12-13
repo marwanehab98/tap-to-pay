@@ -10,9 +10,12 @@ import androidx.compose.ui.test.assertIsToggleable
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.wallet.shortcut.ui.PreferencesScreen
 import com.wallet.shortcut.ui.WalletExpressiveTheme
 import com.wallet.shortcut.ui.WalletScreenActions
@@ -140,11 +143,11 @@ class PreferencesScreenTest {
         // Switch to Settings tab and change default destination
         composeRule.onNodeWithTag("tab_settings").performClick()
         composeRule.onNodeWithTag("tab_settings").assertIsSelected()
-        composeRule.onNodeWithTag("option_default_apps").performClick()
+        composeRule.onNodeWithTag("option_default_apps").performScrollTo().performClick()
         assertEquals(SwitchTarget.DEFAULT_APPS, selected)
 
         // Open Manage wallet apps sub-page and toggle CIB Pay off
-        composeRule.onNodeWithTag("row_manage_wallet_apps").performClick()
+        composeRule.onNodeWithTag("row_manage_wallet_apps").performScrollTo().performClick()
         // The Switch is decorative inside a toggleable row, so it only exists in the unmerged tree
         composeRule.onNodeWithTag("switch_com.cib.pay", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag("manage_row_com.cib.pay")
@@ -157,6 +160,26 @@ class PreferencesScreenTest {
         composeRule.onNodeWithTag("button_manage_back").performClick()
         composeRule.onNodeWithTag("tab_wallet").performClick()
         composeRule.onNodeWithTag("wallet_app_com.cib.pay").assertDoesNotExist()
+    }
+
+    @Test
+    fun settingsTabOpensShortcutInstructionsAndReturns() {
+        composeRule.setContent {
+            WalletExpressiveTheme {
+                PreferencesScreen(state = WalletUiState(), actions = object : WalletScreenActions {})
+            }
+        }
+
+        composeRule.onNodeWithTag("tab_settings").performClick()
+        composeRule.onNodeWithTag("shortcuts_instructions").assertDoesNotExist()
+        // Swipe to the very end: performScrollTo would leave the last row under the floating dock
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        composeRule.onNodeWithTag("row_set_up_shortcuts").performClick()
+        composeRule.onNodeWithTag("shortcuts_instructions").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("button_shortcuts_back").performClick()
+        composeRule.onNodeWithTag("shortcuts_instructions").assertDoesNotExist()
+        composeRule.onNodeWithTag("tab_settings").assertIsSelected()
     }
 
     @Test

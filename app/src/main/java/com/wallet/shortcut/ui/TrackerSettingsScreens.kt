@@ -304,7 +304,7 @@ internal fun RawNotificationsSubScreen(
 }
 
 @Composable
-private fun SubScreenTopBar(title: String, subtitle: String, cardBackground: Color, backTag: String, onBack: () -> Unit) {
+internal fun SubScreenTopBar(title: String, subtitle: String, cardBackground: Color, backTag: String, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

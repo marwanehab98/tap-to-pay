@@ -101,7 +101,8 @@ internal enum class SubScreen {
     NONE,
     MANAGE_WALLETS,
     TRACKED_APPS,
-    RAW_NOTIFICATIONS
+    RAW_NOTIFICATIONS,
+    SHORTCUTS
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -265,6 +266,12 @@ fun PreferencesScreen(state: WalletUiState, actions: WalletScreenActions, modifi
                             cardBackground = cardBackground,
                             onBack = { activeSubScreen = SubScreen.NONE },
                             onTestParse = { label, title, body -> actions.testParse(label, title, body) }
+                        )
+
+                        SubScreen.SHORTCUTS -> ShortcutsSubScreen(
+                            pageBackground = pageBackground,
+                            cardBackground = cardBackground,
+                            onBack = { activeSubScreen = SubScreen.NONE }
                         )
 
                         SubScreen.NONE -> Unit

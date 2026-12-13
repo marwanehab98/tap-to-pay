@@ -61,9 +61,172 @@ internal fun WalletSettingsTab(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Group 1: Destination selector
+        // Manage wallet apps visibility sub-page
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            SectionHeader(stringResource(R.string.section_default_destination))
+            SectionHeader(stringResource(R.string.section_wallet_apps))
+
+            val countSubtitle = when (totalWalletCount) {
+                0 -> stringResource(R.string.no_nfc_wallets_detected)
+                else -> pluralStringResource(R.plurals.wallets_shown_count, totalWalletCount, visibleWalletCount, totalWalletCount)
+            }
+
+            GroupedActionRow(
+                title = stringResource(R.string.manage_wallet_apps),
+                subtitle = countSubtitle,
+                iconRes = R.drawable.ic_wallet_monochrome,
+                badgeContainer = MaterialTheme.colorScheme.tertiaryFixed,
+                badgeContent = MaterialTheme.colorScheme.onTertiaryFixed,
+                trailingIconRes = R.drawable.ic_chevron_right,
+                shape = singleGroupShape(),
+                cardBackground = cardBackground,
+                tag = "row_manage_wallet_apps",
+                onClick = { onOpenSubScreen(SubScreen.MANAGE_WALLETS) }
+            )
+        }
+
+        // Spending tracker: what gets captured, and getting it back out
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            SectionHeader(stringResource(R.string.section_spending_tracker))
+
+            GroupedActionRow(
+                title = stringResource(R.string.notification_access),
+                subtitle = if (notificationAccessEnabled) {
+                    stringResource(R.string.notification_access_on)
+                } else {
+                    stringResource(R.string.notification_access_off)
+                },
+                iconRes = R.drawable.ic_notifications_monochrome,
+                badgeContainer = if (notificationAccessEnabled) {
+                    MaterialTheme.colorScheme.primaryFixed
+                } else {
+                    MaterialTheme.colorScheme.errorContainer
+                },
+                badgeContent = if (notificationAccessEnabled) {
+                    MaterialTheme.colorScheme.onPrimaryFixed
+                } else {
+                    MaterialTheme.colorScheme.onErrorContainer
+                },
+                trailingIconRes = R.drawable.ic_open_in_new,
+                shape = topGroupShape(),
+                cardBackground = cardBackground,
+                tag = "row_notification_access",
+                onClick = { actions.openNotificationAccess() }
+            )
+
+            GroupedActionRow(
+                title = stringResource(R.string.tracked_apps),
+                subtitle = when (trackedAppCount) {
+                    0 -> stringResource(R.string.tracked_apps_none)
+                    else -> pluralStringResource(R.plurals.tracked_apps_count, trackedAppCount, trackedAppCount)
+                },
+                iconRes = R.drawable.ic_apps_monochrome,
+                badgeContainer = MaterialTheme.colorScheme.secondaryFixed,
+                badgeContent = MaterialTheme.colorScheme.onSecondaryFixed,
+                trailingIconRes = R.drawable.ic_chevron_right,
+                shape = middleGroupShape(),
+                cardBackground = cardBackground,
+                tag = "row_tracked_apps",
+                onClick = { onOpenSubScreen(SubScreen.TRACKED_APPS) }
+            )
+
+            GroupedActionRow(
+                title = stringResource(R.string.export_csv),
+                subtitle = when (transactionCount) {
+                    0 -> stringResource(R.string.export_none)
+                    else -> pluralStringResource(R.plurals.export_count, transactionCount, transactionCount)
+                },
+                iconRes = R.drawable.ic_download_monochrome,
+                badgeContainer = MaterialTheme.colorScheme.primaryFixed,
+                badgeContent = MaterialTheme.colorScheme.onPrimaryFixed,
+                trailingIconRes = R.drawable.ic_open_in_new,
+                shape = bottomGroupShape(),
+                cardBackground = cardBackground,
+                tag = "row_export_csv",
+                onClick = { actions.exportCsv() }
+            )
+        }
+
+        // Smart parsing: on-device Gemini Nano and the tools to check its results
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            SectionHeader(stringResource(R.string.section_smart_parsing))
+
+            val showDownloadRow = aiParserEnabled && aiStatus == AiParserStatus.DOWNLOADABLE
+            val showReparseRow = !showDownloadRow &&
+                aiParserEnabled &&
+                aiStatus == AiParserStatus.READY &&
+                heuristicCount > 0
+            val totalParsingRows = 2 + if (showDownloadRow || showReparseRow) 1 else 0
+            var rowIndex = 0
+
+            val aiSummary = stringResource(aiStatus.summaryRes)
+            val aiSubtitle = if (aiStatus == AiParserStatus.UNAVAILABLE && !aiStatusDetail.isNullOrBlank()) {
+                "$aiSummary\n$aiStatusDetail"
+            } else {
+                aiSummary
+            }
+
+            GroupedToggleRow(
+                title = stringResource(R.string.ai_title),
+                subtitle = aiSubtitle,
+                iconRes = R.drawable.ic_sparkle_monochrome,
+                badgeContainer = MaterialTheme.colorScheme.tertiaryFixed,
+                badgeContent = MaterialTheme.colorScheme.onTertiaryFixed,
+                checked = aiParserEnabled,
+                shape = groupItemShape(rowIndex++, totalParsingRows),
+                cardBackground = cardBackground,
+                rowTag = "row_ai_parser",
+                switchTag = "switch_ai_parser",
+                onCheckedChange = { actions.toggleAiParser(it) }
+            )
+
+            if (showDownloadRow) {
+                GroupedActionRow(
+                    title = stringResource(R.string.download_gemini),
+                    subtitle = stringResource(R.string.download_gemini_subtitle),
+                    iconRes = R.drawable.ic_download_monochrome,
+                    badgeContainer = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContent = MaterialTheme.colorScheme.onPrimaryContainer,
+                    trailingIconRes = R.drawable.ic_chevron_right,
+                    shape = groupItemShape(rowIndex++, totalParsingRows),
+                    cardBackground = cardBackground,
+                    tag = "row_download_ai",
+                    onClick = { actions.downloadAiModel() }
+                )
+            } else if (showReparseRow) {
+                GroupedActionRow(
+                    title = stringResource(R.string.reparse_all_title),
+                    subtitle = pluralStringResource(R.plurals.reparse_all_subtitle, heuristicCount, heuristicCount),
+                    iconRes = R.drawable.ic_refresh_monochrome,
+                    badgeContainer = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContent = MaterialTheme.colorScheme.onPrimaryContainer,
+                    trailingIconRes = R.drawable.ic_chevron_right,
+                    shape = groupItemShape(rowIndex++, totalParsingRows),
+                    cardBackground = cardBackground,
+                    tag = "row_reparse_all_local",
+                    onClick = { actions.reparseAllLocal() }
+                )
+            }
+
+            GroupedActionRow(
+                title = stringResource(R.string.captured_and_test),
+                subtitle = when (rawNotificationCount) {
+                    0 -> stringResource(R.string.captured_none)
+                    else -> pluralStringResource(R.plurals.captured_count, rawNotificationCount, rawNotificationCount)
+                },
+                iconRes = R.drawable.ic_receipt_monochrome,
+                badgeContainer = MaterialTheme.colorScheme.secondaryFixed,
+                badgeContent = MaterialTheme.colorScheme.onSecondaryFixed,
+                trailingIconRes = R.drawable.ic_chevron_right,
+                shape = groupItemShape(rowIndex, totalParsingRows),
+                cardBackground = cardBackground,
+                tag = "row_raw_notifications",
+                onClick = { onOpenSubScreen(SubScreen.RAW_NOTIFICATIONS) }
+            )
+        }
+
+        // Which system screen the switch-wallet button opens
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            SectionHeader(stringResource(R.string.section_switch_opens))
 
             DestinationRow(
                 title = stringResource(R.string.dest_nfc_title),
@@ -92,196 +255,21 @@ internal fun WalletSettingsTab(
             )
         }
 
-        // Group 2: Manage wallet apps visibility sub-page
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            SectionHeader(stringResource(R.string.section_wallet_apps))
-
-            val countSubtitle = when (totalWalletCount) {
-                0 -> stringResource(R.string.no_nfc_wallets_detected)
-                else -> pluralStringResource(R.plurals.wallets_shown_count, totalWalletCount, visibleWalletCount, totalWalletCount)
-            }
-
-            GroupedActionRow(
-                title = stringResource(R.string.manage_wallet_apps),
-                subtitle = countSubtitle,
-                iconRes = R.drawable.ic_wallet_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.tertiaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onTertiaryFixed,
-                trailingIconRes = R.drawable.ic_chevron_right,
-                shape = singleGroupShape(),
-                cardBackground = cardBackground,
-                tag = "row_manage_wallet_apps",
-                onClick = { onOpenSubScreen(SubScreen.MANAGE_WALLETS) }
-            )
-        }
-
-        // Group 3: Spending tracker (offline notification capture + on-device Gemini Nano)
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            SectionHeader(stringResource(R.string.section_spending_tracker))
-
-            val showDownloadRow = aiParserEnabled && aiStatus == AiParserStatus.DOWNLOADABLE
-            val showReparseRow = !showDownloadRow &&
-                aiParserEnabled &&
-                aiStatus == AiParserStatus.READY &&
-                heuristicCount > 0
-            val totalTrackerRows = 5 + if (showDownloadRow || showReparseRow) 1 else 0
-            var rowIndex = 0
-
-            GroupedActionRow(
-                title = stringResource(R.string.notification_access),
-                subtitle = if (notificationAccessEnabled) {
-                    stringResource(R.string.notification_access_on)
-                } else {
-                    stringResource(R.string.notification_access_off)
-                },
-                iconRes = R.drawable.ic_notifications_monochrome,
-                badgeContainer = if (notificationAccessEnabled) {
-                    MaterialTheme.colorScheme.primaryFixed
-                } else {
-                    MaterialTheme.colorScheme.errorContainer
-                },
-                badgeContent = if (notificationAccessEnabled) {
-                    MaterialTheme.colorScheme.onPrimaryFixed
-                } else {
-                    MaterialTheme.colorScheme.onErrorContainer
-                },
-                trailingIconRes = R.drawable.ic_open_in_new,
-                shape = groupItemShape(rowIndex++, totalTrackerRows),
-                cardBackground = cardBackground,
-                tag = "row_notification_access",
-                onClick = { actions.openNotificationAccess() }
-            )
-
-            GroupedActionRow(
-                title = stringResource(R.string.tracked_apps),
-                subtitle = when (trackedAppCount) {
-                    0 -> stringResource(R.string.tracked_apps_none)
-                    else -> pluralStringResource(R.plurals.tracked_apps_count, trackedAppCount, trackedAppCount)
-                },
-                iconRes = R.drawable.ic_apps_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.secondaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onSecondaryFixed,
-                trailingIconRes = R.drawable.ic_chevron_right,
-                shape = groupItemShape(rowIndex++, totalTrackerRows),
-                cardBackground = cardBackground,
-                tag = "row_tracked_apps",
-                onClick = { onOpenSubScreen(SubScreen.TRACKED_APPS) }
-            )
-
-            val aiSummary = stringResource(aiStatus.summaryRes)
-            val aiSubtitle = if (aiStatus == AiParserStatus.UNAVAILABLE && !aiStatusDetail.isNullOrBlank()) {
-                "$aiSummary\n$aiStatusDetail"
-            } else {
-                aiSummary
-            }
-
-            GroupedToggleRow(
-                title = stringResource(R.string.ai_title),
-                subtitle = aiSubtitle,
-                iconRes = R.drawable.ic_sparkle_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.tertiaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onTertiaryFixed,
-                checked = aiParserEnabled,
-                shape = groupItemShape(rowIndex++, totalTrackerRows),
-                cardBackground = cardBackground,
-                rowTag = "row_ai_parser",
-                switchTag = "switch_ai_parser",
-                onCheckedChange = { actions.toggleAiParser(it) }
-            )
-
-            if (showDownloadRow) {
-                GroupedActionRow(
-                    title = stringResource(R.string.download_gemini),
-                    subtitle = stringResource(R.string.download_gemini_subtitle),
-                    iconRes = R.drawable.ic_download_monochrome,
-                    badgeContainer = MaterialTheme.colorScheme.primaryContainer,
-                    badgeContent = MaterialTheme.colorScheme.onPrimaryContainer,
-                    trailingIconRes = R.drawable.ic_chevron_right,
-                    shape = groupItemShape(rowIndex++, totalTrackerRows),
-                    cardBackground = cardBackground,
-                    tag = "row_download_ai",
-                    onClick = { actions.downloadAiModel() }
-                )
-            } else if (showReparseRow) {
-                GroupedActionRow(
-                    title = stringResource(R.string.reparse_all_title),
-                    subtitle = pluralStringResource(R.plurals.reparse_all_subtitle, heuristicCount, heuristicCount),
-                    iconRes = R.drawable.ic_refresh_monochrome,
-                    badgeContainer = MaterialTheme.colorScheme.primaryContainer,
-                    badgeContent = MaterialTheme.colorScheme.onPrimaryContainer,
-                    trailingIconRes = R.drawable.ic_chevron_right,
-                    shape = groupItemShape(rowIndex++, totalTrackerRows),
-                    cardBackground = cardBackground,
-                    tag = "row_reparse_all_local",
-                    onClick = { actions.reparseAllLocal() }
-                )
-            }
-
-            GroupedActionRow(
-                title = stringResource(R.string.captured_and_test),
-                subtitle = when (rawNotificationCount) {
-                    0 -> stringResource(R.string.captured_none)
-                    else -> pluralStringResource(R.plurals.captured_count, rawNotificationCount, rawNotificationCount)
-                },
-                iconRes = R.drawable.ic_receipt_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.secondaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onSecondaryFixed,
-                trailingIconRes = R.drawable.ic_chevron_right,
-                shape = groupItemShape(rowIndex++, totalTrackerRows),
-                cardBackground = cardBackground,
-                tag = "row_raw_notifications",
-                onClick = { onOpenSubScreen(SubScreen.RAW_NOTIFICATIONS) }
-            )
-
-            GroupedActionRow(
-                title = stringResource(R.string.export_csv),
-                subtitle = when (transactionCount) {
-                    0 -> stringResource(R.string.export_none)
-                    else -> pluralStringResource(R.plurals.export_count, transactionCount, transactionCount)
-                },
-                iconRes = R.drawable.ic_download_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.primaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onPrimaryFixed,
-                trailingIconRes = R.drawable.ic_open_in_new,
-                shape = groupItemShape(rowIndex, totalTrackerRows),
-                cardBackground = cardBackground,
-                tag = "row_export_csv",
-                onClick = { actions.exportCsv() }
-            )
-        }
-
-        // Group 4: Setup shortcuts
+        // How-to instructions live on their own page, as none of them can be changed from here
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             SectionHeader(stringResource(R.string.section_shortcuts))
 
-            StaticInfoRow(
-                title = stringResource(R.string.qs_tile),
-                subtitle = stringResource(R.string.qs_tile_subtitle),
-                iconRes = R.drawable.ic_wallet_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.tertiaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onTertiaryFixed,
-                shape = topGroupShape(),
-                cardBackground = cardBackground
-            )
-
-            StaticInfoRow(
-                title = stringResource(R.string.lock_screen_shortcuts),
-                subtitle = stringResource(R.string.lock_screen_shortcuts_subtitle),
-                iconRes = R.drawable.ic_lock_monochrome,
-                badgeContainer = MaterialTheme.colorScheme.secondaryFixed,
-                badgeContent = MaterialTheme.colorScheme.onSecondaryFixed,
-                shape = middleGroupShape(),
-                cardBackground = cardBackground
-            )
-
-            StaticInfoRow(
-                title = stringResource(R.string.quick_tap),
-                subtitle = stringResource(R.string.quick_tap_subtitle),
+            GroupedActionRow(
+                title = stringResource(R.string.set_up_shortcuts),
+                subtitle = stringResource(R.string.set_up_shortcuts_summary),
                 iconRes = R.drawable.ic_touch_monochrome,
                 badgeContainer = MaterialTheme.colorScheme.primaryFixed,
                 badgeContent = MaterialTheme.colorScheme.onPrimaryFixed,
-                shape = bottomGroupShape(),
-                cardBackground = cardBackground
+                trailingIconRes = R.drawable.ic_chevron_right,
+                shape = singleGroupShape(),
+                cardBackground = cardBackground,
+                tag = "row_set_up_shortcuts",
+                onClick = { onOpenSubScreen(SubScreen.SHORTCUTS) }
             )
         }
     }
@@ -377,55 +365,6 @@ private fun DestinationRow(
                         modifier = Modifier.size(16.dp)
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StaticInfoRow(
-    title: String,
-    subtitle: String,
-    @DrawableRes iconRes: Int,
-    badgeContainer: Color,
-    badgeContent: Color,
-    shape: Shape,
-    cardBackground: Color
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = shape,
-        color = cardBackground,
-        contentColor = MaterialTheme.colorScheme.onSurface
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconBadge(
-                iconRes = iconRes,
-                containerColor = badgeContainer,
-                contentColor = badgeContent
-            )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

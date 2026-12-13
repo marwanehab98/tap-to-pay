@@ -45,11 +45,12 @@
     <string name="manage_kind_payment">Payment wallet</string>
     <string name="manage_kind_nfc">NFC service</string>
     <string name="manage_subtitle_default">%1$s · Default</string>
-    <string name="section_default_destination">Default destination</string>
+    <string name="section_switch_opens">Switch wallet button opens</string>
     <string name="dest_nfc_title">NFC &amp; contactless payments</string>
     <string name="dest_defaults_title">Default apps</string>
     <string name="no_nfc_wallets_detected">No NFC wallet apps detected yet</string>
     <string name="section_spending_tracker">Spending tracker</string>
+    <string name="section_smart_parsing">Smart parsing</string>
     <string name="notification_access">Notification access</string>
     <string name="notification_access_on">Enabled · Capturing alerts offline</string>
     <string name="notification_access_off">Not enabled · Tap to allow notification access</string>
@@ -64,6 +65,9 @@
     <string name="export_csv">Export transactions (CSV)</string>
     <string name="export_none">No saved transactions yet</string>
     <string name="section_shortcuts">Shortcuts</string>
+    <string name="set_up_shortcuts">Set up shortcuts</string>
+    <string name="set_up_shortcuts_summary">Quick Settings tile, lock screen and Quick Tap</string>
+    <string name="set_up_shortcuts_subtitle">Faster ways to open your wallet</string>
     <string name="qs_tile">Quick Settings tile</string>
     <string name="qs_tile_subtitle">Tap to open your default wallet · Long-press to open Tap to Pay</string>
     <string name="lock_screen_shortcuts">Lock screen &amp; app shortcuts</string>
