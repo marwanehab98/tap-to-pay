@@ -34,7 +34,6 @@ data class WalletUiState(
     val trackableApps: List<TrackableAppOption> = emptyList(),
     val notificationAccessEnabled: Boolean = false,
     val aiStatus: AiParserStatus = AiParserStatus.CHECKING,
-    val aiStatusDetail: String? = null,
     val aiParserEnabled: Boolean = true,
     val syncProgressMessage: String? = null,
     /** Set only while queued payment notifications are being parsed. */

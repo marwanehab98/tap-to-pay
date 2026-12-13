@@ -54,7 +54,6 @@ internal fun WalletSettingsTab(
     val transactionCount = state.transactionCount
     val notificationAccessEnabled = state.notificationAccessEnabled
     val aiStatus = state.aiStatus
-    val aiStatusDetail = state.aiStatusDetail
     val aiParserEnabled = state.aiParserEnabled
     val heuristicCount = state.heuristicCount
     Column(
@@ -158,16 +157,9 @@ internal fun WalletSettingsTab(
             val totalParsingRows = 2 + if (showDownloadRow || showReparseRow) 1 else 0
             var rowIndex = 0
 
-            val aiSummary = stringResource(aiStatus.summaryRes)
-            val aiSubtitle = if (aiStatus == AiParserStatus.UNAVAILABLE && !aiStatusDetail.isNullOrBlank()) {
-                "$aiSummary\n$aiStatusDetail"
-            } else {
-                aiSummary
-            }
-
             GroupedToggleRow(
                 title = stringResource(R.string.ai_title),
-                subtitle = aiSubtitle,
+                subtitle = stringResource(aiStatus.summaryRes),
                 iconRes = R.drawable.ic_sparkle_monochrome,
                 badgeContainer = MaterialTheme.colorScheme.tertiaryFixed,
                 badgeContent = MaterialTheme.colorScheme.onTertiaryFixed,

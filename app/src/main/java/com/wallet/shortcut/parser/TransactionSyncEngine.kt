@@ -18,7 +18,6 @@ data class SyncResult(
     val savedLocalCount: Int,
     val ignoredCount: Int,
     val aiStatus: AiParserStatus,
-    val aiStatusDetail: String? = null,
     /** The payments this sync stored, in the order they were parsed. */
     val savedTransactions: List<TransactionRecord> = emptyList()
 )
@@ -30,9 +29,6 @@ class TransactionSyncEngine(
     private val aiParser: AiTransactionParser = GeminiNanoTransactionParser(),
     private val clock: () -> Long = System::currentTimeMillis
 ) {
-
-    val lastAiStatusDetail: String?
-        get() = aiParser.lastStatusDetail
 
     suspend fun checkAiStatus(context: Context): AiParserStatus {
         if (!TrackedAppsPreferences.isAiParserEnabled(context)) {
@@ -53,7 +49,7 @@ class TransactionSyncEngine(
         db.purgeRawTextOlderThan(clock() - RAW_TEXT_RETENTION_MS)
         val total = db.countPendingRawNotifications()
         if (total == 0) {
-            return SyncResult(0, 0, 0, 0, aiStatus, aiParser.lastStatusDetail)
+            return SyncResult(0, 0, 0, 0, aiStatus)
         }
 
         val useAi = aiStatus == AiParserStatus.READY
@@ -93,7 +89,6 @@ class TransactionSyncEngine(
             savedLocalCount = savedLocal,
             ignoredCount = ignored,
             aiStatus = aiStatus,
-            aiStatusDetail = aiParser.lastStatusDetail,
             savedTransactions = saved
         )
     }

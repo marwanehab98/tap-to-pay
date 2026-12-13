@@ -166,7 +166,7 @@ class WalletViewModel(
                 TrackedAppsPreferences.setAiParserEnabled(app, enabled)
                 syncEngine.checkAiStatus(app)
             }
-            _uiState.update { it.copy(aiStatus = status, aiStatusDetail = syncEngine.lastAiStatusDetail) }
+            _uiState.update { it.copy(aiStatus = status) }
             if (enabled && status == AiParserStatus.READY) triggerSync()
         }
     }
@@ -183,7 +183,6 @@ class WalletViewModel(
                 _uiState.update {
                     it.copy(
                         aiStatus = result.aiStatus,
-                        aiStatusDetail = result.aiStatusDetail,
                         unseenParsedPayments = it.unseenParsedPayments + result.savedTransactions
                     )
                 }
@@ -207,7 +206,7 @@ class WalletViewModel(
                 val status = withContext(ioDispatcher) {
                     syncEngine.requestAiDownload(app) { progressText -> setProgress(progressText) }
                 }
-                _uiState.update { it.copy(aiStatus = status, aiStatusDetail = syncEngine.lastAiStatusDetail) }
+                _uiState.update { it.copy(aiStatus = status) }
                 status
             } ?: return@launch
             if (status == AiParserStatus.READY) {
